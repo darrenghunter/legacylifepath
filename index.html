@@ -48,6 +48,14 @@ blockquote{margin:0;font-style:italic;color:var(--mute)}
 .contact{display:flex;flex-wrap:wrap;gap:30px;justify-content:center;margin-top:34px;font-family:Arial,sans-serif;font-size:.95rem}
 .contact a{color:#e8c27c;text-decoration:none}
 footer{padding:26px 0;text-align:center;color:var(--mute);font-size:.85rem;font-family:Arial,sans-serif}
+.formcard{max-width:520px;margin:34px auto 0;background:var(--card);color:var(--ink);border-radius:10px;padding:26px;text-align:left}
+.formcard h3{margin:0 0 6px;font-size:1.15rem}
+.formcard label{display:block;font-family:Arial,sans-serif;font-size:.85rem;margin:14px 0 5px;color:var(--mute)}
+.formcard input[type=text],.formcard input[type=email],.formcard textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;font-size:1rem}
+.formcard textarea{min-height:120px;resize:vertical}
+.formcard button{margin-top:18px;width:100%;border:0;cursor:pointer}
+#cf-msg{margin-top:12px;font-family:Arial,sans-serif;font-size:.9rem}
+#cf-msg.ok{color:#2e7d32}#cf-msg.err{color:#c62828}
 @media(max-width:760px){.about{grid-template-columns:1fr}nav a:not(.btn){display:none}.hero{padding:60px 0}.btn.ghost{margin:12px 0 0}}
 </style>
 </head>
@@ -122,12 +130,38 @@ footer{padding:26px 0;text-align:center;color:var(--mute);font-size:.85rem;font-
 <h2>Ready to start your next chapter?</h2>
 <p>Book a free, no-pressure discovery call. Spots are limited each week.</p>
 <a class="btn" href="https://calendly.com/legacylifepath/1hour" target="_blank" rel="noopener">Book Your Free Call</a>
+<div class="formcard">
+<h3>Prefer to send a message?</h3>
+<form id="cf" novalidate>
+<input type="hidden" name="access_key" value="d25e5b56-03e3-4db7-a0a2-8b2cf0234ddc">
+<input type="hidden" name="subject" value="New message from legacylifepath.com">
+<input type="hidden" name="from_name" value="Legacy Life Path Website">
+<input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
+<label for="cf-name">Your name</label>
+<input type="text" id="cf-name" name="name" required autocomplete="name">
+<label for="cf-email">Your email</label>
+<input type="email" id="cf-email" name="email" required autocomplete="email">
+<label for="cf-message">Your message</label>
+<textarea id="cf-message" name="message" required></textarea>
+<button class="btn" type="submit">Send Message</button>
+<div id="cf-msg" role="status"></div>
+</form>
+</div>
 <div class="contact">
-<span>Email: <a href="mailto:darrenhunter@legacylifepath.com">darrenhunter@legacylifepath.com</a></span>
-<span>Phone: <a href="tel:+14038030963">(403) 803-0963</a></span>
 <span><a href="https://www.linkedin.com/in/darrengrhunter" target="_blank" rel="noopener">LinkedIn</a> &middot; <a href="https://www.instagram.com/legacylifepath/" target="_blank" rel="noopener">Instagram</a></span>
 </div></div></section>
 </main>
 <footer>&copy; 2026 New Legacy Life Path. Coaching is not a substitute for therapy or medical care.</footer>
+<script>
+document.getElementById('cf').addEventListener('submit',async function(e){
+e.preventDefault();var f=e.target,b=f.querySelector('button'),m=document.getElementById('cf-msg');
+if(!f.name.value.trim()||!f.email.value.trim()||!f.message.value.trim()){m.textContent='Please fill in your name, email and message.';m.className='err';return}
+b.disabled=true;b.textContent='Sending\u2026';m.textContent='';
+try{var r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(f)))});
+var d=await r.json();
+if(d.success){f.reset();m.textContent='Thank you! Your message was sent, and I\u2019ll reply soon.';m.className='ok'}else{throw new Error(d.message)}}
+catch(err){m.textContent='Sorry, something went wrong. Please try again, or book a call above.';m.className='err'}
+b.disabled=false;b.textContent='Send Message'});
+</script>
 </body>
 </html>
